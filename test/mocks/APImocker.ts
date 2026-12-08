@@ -31,6 +31,8 @@ type EditUserRequestBody = {
 
 type EditUserResponseBody = null | number[];
 
+type DeleteUserResponseBody = null | number[];
+
 export const handlers = [
     http.post<never, LoginRequestBody, LoginResponseBody>(`${baseURL}player/login`, async ({request}) => {
         const body = await request.json();
@@ -128,5 +130,18 @@ export const handlers = [
         }
 
         return new HttpResponse(null, {status: 500});
-    })    
+    }),
+    http.delete<never, never, DeleteUserResponseBody>(`${baseURL}player/deleteAccount`, async ({request}) => {
+        const authToken = request.headers.get('authorization')?.split(' ',)[1];
+
+        if(authToken === 'DELETEME'){
+            return new HttpResponse(null, {status: 204});
+        }
+
+        if(authToken === 'WRONGTOKEN'){
+            return new HttpResponse(null, {status: 404});
+        }
+
+        return new HttpResponse(null, {status: 500});
+    })
 ];

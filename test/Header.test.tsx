@@ -33,7 +33,7 @@ describe('Header component', () => {
 
             test('Logging in successfully', async () => {
                 const user = userEvent.setup();
-                renderWithProviders(<Header/>);
+                const { store } = renderWithProviders(<Header/>);
                 const header = screen.getByRole('banner');
 
                 await user.click(within(header).getByRole('button', {
@@ -51,6 +51,8 @@ describe('Header component', () => {
                     name: /logout/i
                 });
                 expect(logoutButton).toBeVisible();
+
+                expect(store.getState().session).toEqual({ID: '1234abcd', username: 'tester1', JWT: 'avalidjwt'});
             });
 
             test('Login form submission failed: all fields empty', async () => {
@@ -222,7 +224,7 @@ describe('Header component', () => {
 
             test('Created account successfully', async () => {
                 const user = userEvent.setup();
-                renderWithProviders(<Header/>);
+                const { store } = renderWithProviders(<Header/>);
                 const header = screen.getByRole('banner');
 
                 await user.click(within(header).getByRole('button', {
@@ -246,6 +248,8 @@ describe('Header component', () => {
                     name: 'tester0'
                 });
                 expect(editAccountButton).toBeVisible();
+
+                expect(store.getState().session).toEqual({ID: '1234abcd', username: 'tester0', JWT: 'avalidjwt'});
             });
 
             test('Create account submission failed: all fields empty', async () => {
@@ -517,7 +521,7 @@ describe('Header component', () => {
             };
             
             const user = userEvent.setup();
-            renderWithProviders(<Header/>, {preloadedState: {
+            const { store } = renderWithProviders(<Header/>, {preloadedState: {
                 session: sessionState
             }});
             const header = screen.getByRole('banner');
@@ -536,6 +540,8 @@ describe('Header component', () => {
                 name: /create account/i
             });
             expect(createAccountButton).toBeVisible();
+
+            expect(store.getState().session).toEqual({ID: '', username: '', JWT: ''});
         });
 
         describe('Testing the Edit Account modal', () => {
@@ -818,7 +824,150 @@ describe('Header component', () => {
         });
 
         describe('Testing the Delete Account modal', () => {
+            test('Clicking the \'delete\' button on the edit modal switches to the delete page', async () => {
+                const sessionState = {
+                    ID: 'abcd1234',
+                    username: 'Tester1',
+                    JWT: 'qwertyuiop[]'
+                };
+                
+                const user = userEvent.setup();
+                renderWithProviders(<Header/>, {preloadedState: {
+                    session: sessionState
+                }});
+                const header = screen.getByRole('banner');
 
+                await user.click(within(header).getByRole('button', {
+                    name: sessionState.username
+                }));
+                const editModal = await screen.findByRole('dialog', {name: /edit account/i});
+                const deleteButton = within(editModal).getByRole('button', {
+                    name: /delete/i
+                });
+
+                await user.click(deleteButton);
+
+                const saveButton = within(editModal).getByRole('button', {
+                    name: /no, keep my account/i
+                });
+                const confirmDeleteButton = within(editModal).getByRole('button', {
+                    name: /yes, delete my account/i
+                });
+
+                expect(editModal).toHaveAccessibleName('Delete Account');
+                expect(saveButton).toBeVisible();
+                expect(confirmDeleteButton).toBeVisible();
+            });
+
+            test('Choosing to keep user account keeps user logged in and returns to edit modal', async () => {
+                const sessionState = {
+                    ID: 'abcd1234',
+                    username: 'Tester1',
+                    JWT: 'qwertyuiop[]'
+                };
+                
+                const user = userEvent.setup();
+                const { store } = renderWithProviders(<Header/>, {preloadedState: {
+                    session: sessionState
+                }});
+                const header = screen.getByRole('banner');
+
+                await user.click(within(header).getByRole('button', {
+                    name: sessionState.username
+                }));
+                const editModal = await screen.findByRole('dialog', {name: /edit account/i});
+                const deleteButton = within(editModal).getByRole('button', {
+                    name: /delete/i
+                });
+
+                await user.click(deleteButton);
+
+                const saveButton = within(editModal).getByRole('button', {
+                    name: /no, keep my account/i
+                });
+
+                await user.click(saveButton);
+
+                expect(editModal).toHaveAccessibleName('Edit Account');
+                expect(saveButton).not.toBeVisible();
+                expect(store.getState().session).toEqual(sessionState);
+            });
+
+            test('Choosing to delete user account logs user out and closes modal', async () => {
+                const sessionState = {
+                    ID: 'abcd1234',
+                    username: 'Tester1',
+                    JWT: 'DELETEME'
+                };
+                
+                const user = userEvent.setup();
+                const { store } = renderWithProviders(<Header/>, {preloadedState: {
+                    session: sessionState
+                }});
+                const header = screen.getByRole('banner');
+
+                await user.click(within(header).getByRole('button', {
+                    name: sessionState.username
+                }));
+                const editModal = await screen.findByRole('dialog', {name: /edit account/i});
+                const deleteButton = within(editModal).getByRole('button', {
+                    name: /delete/i
+                });
+
+                await user.click(deleteButton);
+
+                const confirmDeleteButton = within(editModal).getByRole('button', {
+                    name: /yes, delete my account/i
+                });
+
+                await user.click(confirmDeleteButton);
+
+                const loginButton = within(header).getByRole('button', {
+                    name: /login/i
+                });
+                expect(loginButton).toBeVisible();
+
+                const createAccountButton = within(header).getByRole('button', {
+                    name: /create account/i
+                });
+                expect(createAccountButton).toBeVisible();
+
+                expect(store.getState().session).toEqual({ID: '', username: '', JWT: ''});
+            });
+
+            test('Deleting the account with an invalid JWT displays an error message', async () => {
+                const sessionState = {
+                    ID: 'abcd1234',
+                    username: 'Tester1',
+                    JWT: 'WRONGTOKEN'
+                };
+                
+                const user = userEvent.setup();
+                const { store } = renderWithProviders(<Header/>, {preloadedState: {
+                    session: sessionState
+                }});
+                const header = screen.getByRole('banner');
+
+                await user.click(within(header).getByRole('button', {
+                    name: sessionState.username
+                }));
+                const editModal = await screen.findByRole('dialog', {name: /edit account/i});
+                const deleteButton = within(editModal).getByRole('button', {
+                    name: /delete/i
+                });
+
+                await user.click(deleteButton);
+
+                const confirmDeleteButton = within(editModal).getByRole('button', {
+                    name: /yes, delete my account/i
+                });
+
+                await user.click(confirmDeleteButton);
+
+                const deleteAcctErrorMsg = within(editModal).getByText(AccountMessages.SERVERERROR);
+                expect(deleteAcctErrorMsg).toBeVisible();
+                expect(store.getState().session).toEqual(sessionState);
+            });
         });
     });
 

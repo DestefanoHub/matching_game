@@ -2,6 +2,7 @@ import { fireEvent, renderWithProviders, screen, userEvent, within } from './uti
 
 import Header from '../src/components/generic/Header';
 import { AccountMessages } from '../src/utils/types';
+import { tester1, newTester, getTesterWithoutPassword, deleteTester, invalidTester } from './data';
 
 describe('Header component', () => {
     describe('Tests when the user is logged out', () => {
@@ -41,8 +42,8 @@ describe('Header component', () => {
                 }));
                 const loginModal = await screen.findByRole('dialog', {name: /login/i});
 
-                await user.type(within(loginModal).getByLabelText(/^username/i), 'tester1');
-                await user.type(within(loginModal).getByLabelText(/^password/i), 'Password1234!');
+                await user.type(within(loginModal).getByLabelText(/^username/i), tester1.username);
+                await user.type(within(loginModal).getByLabelText(/^password/i), tester1.password!);
                 await user.click(within(loginModal).getByRole('button', {
                     name: /login/i
                 }));
@@ -52,7 +53,7 @@ describe('Header component', () => {
                 });
                 expect(logoutButton).toBeVisible();
 
-                expect(store.getState().session).toEqual({ID: '1234abcd', username: 'tester1', JWT: 'avalidjwt'});
+                expect(store.getState().session).toEqual(getTesterWithoutPassword(tester1));
             });
 
             test('Login form submission failed: all fields empty', async () => {
@@ -232,9 +233,9 @@ describe('Header component', () => {
                 }));
                 const createModal = await screen.findByRole('dialog', {name: /create account/i});
 
-                await user.type(within(createModal).getByLabelText(/^username/i), 'tester0');
-                await user.type(within(createModal).getByLabelText(/^password/i), 'Password1234!');
-                await user.type(within(createModal).getByLabelText(/^confirm password/i), 'Password1234!');
+                await user.type(within(createModal).getByLabelText(/^username/i), newTester.username);
+                await user.type(within(createModal).getByLabelText(/^password/i), newTester.password!);
+                await user.type(within(createModal).getByLabelText(/^confirm password/i), newTester.password!);
                 await user.click(within(createModal).getByRole('button', {
                     name: /create/i
                 }));
@@ -249,7 +250,7 @@ describe('Header component', () => {
                 });
                 expect(editAccountButton).toBeVisible();
 
-                expect(store.getState().session).toEqual({ID: '1234abcd', username: 'tester0', JWT: 'avalidjwt'});
+                expect(store.getState().session).toEqual(getTesterWithoutPassword(newTester));
             });
 
             test('Create account submission failed: all fields empty', async () => {
@@ -489,15 +490,9 @@ describe('Header component', () => {
     });
 
     describe('Tests when the user is logged in', () => {
-        test('Header displays \'edit account\' and \'logout\' buttons', () => {
-            const sessionState = {
-                ID: 'abcd1234',
-                username: 'Tester1',
-                JWT: 'qwertyuiop[]'
-            };
-            
+        test('Header displays \'edit account\' and \'logout\' buttons', () => {            
             renderWithProviders(<Header />, {preloadedState: {
-                session: sessionState
+                session: getTesterWithoutPassword(tester1)
             }});
             const header = screen.getByRole('banner');
 
@@ -506,7 +501,7 @@ describe('Header component', () => {
             });
             expect(logoutButton).toBeVisible();
 
-            const usernameRegex = new RegExp(`${sessionState.username}`, 'i');
+            const usernameRegex = new RegExp(`${tester1.username}`, 'i');
             const editAccountButton = within(header).getByRole('button', {
                 name: usernameRegex
             });
@@ -514,15 +509,9 @@ describe('Header component', () => {
         });
 
         test('Clicking the \'Logout\' button logs the user out', async () => {
-            const sessionState = {
-                ID: 'abcd1234',
-                username: 'Tester1',
-                JWT: 'qwertyuiop[]'
-            };
-            
             const user = userEvent.setup();
             const { store } = renderWithProviders(<Header/>, {preloadedState: {
-                session: sessionState
+                session: getTesterWithoutPassword(tester1)
             }});
             const header = screen.getByRole('banner');
 
@@ -545,20 +534,14 @@ describe('Header component', () => {
         });
 
         describe('Testing the Edit Account modal', () => {
-            test('Clicking the Edit Account button opens the Edit Account modal', async () => {
-                const sessionState = {
-                    ID: 'abcd1234',
-                    username: 'Tester1',
-                    JWT: 'qwertyuiop[]'
-                };
-                
+            test('Clicking the Edit Account button opens the Edit Account modal', async () => {                
                 const user = userEvent.setup();
                 renderWithProviders(<Header/>, {preloadedState: {
-                    session: sessionState
+                    session: getTesterWithoutPassword(tester1)
                 }});
                 const header = screen.getByRole('banner');
 
-                const usernameRegex = new RegExp(`${sessionState.username}`, 'i');
+                const usernameRegex = new RegExp(`${tester1.username}`, 'i');
                 const editAccountButton = within(header).getByRole('button', {
                     name: usernameRegex
                 });
@@ -569,20 +552,14 @@ describe('Header component', () => {
             });
 
             test('Edited account successfully', async () => {
-                const sessionState = {
-                    ID: 'abcd1234',
-                    username: 'Tester1',
-                    JWT: 'qwertyuiop[]'
-                };
-                
                 const user = userEvent.setup();
                 renderWithProviders(<Header/>, {preloadedState: {
-                    session: sessionState
+                    session: getTesterWithoutPassword(tester1)
                 }});
                 const header = screen.getByRole('banner');
 
                 await user.click(within(header).getByRole('button', {
-                    name: sessionState.username
+                    name: tester1.username
                 }));
                 const editModal = await screen.findByRole('dialog', {name: /edit account/i});
 
@@ -597,20 +574,14 @@ describe('Header component', () => {
             });
 
             test('Edit account submission failed: all fields empty', async () => {
-                const sessionState = {
-                    ID: 'abcd1234',
-                    username: 'Tester1',
-                    JWT: 'qwertyuiop[]'
-                };
-                
                 const user = userEvent.setup();
                 renderWithProviders(<Header/>, {preloadedState: {
-                    session: sessionState
+                    session: getTesterWithoutPassword(tester1)
                 }});
                 const header = screen.getByRole('banner');
 
                 await user.click(within(header).getByRole('button', {
-                    name: sessionState.username
+                    name: tester1.username
                 }));
 
                 const editModal = await screen.findByRole('dialog', {name: /edit account/i});
@@ -622,20 +593,14 @@ describe('Header component', () => {
             });
 
             test('Edit account submission failed: password empty', async () => {
-                const sessionState = {
-                    ID: 'abcd1234',
-                    username: 'Tester1',
-                    JWT: 'qwertyuiop[]'
-                };
-                
                 const user = userEvent.setup();
                 renderWithProviders(<Header/>, {preloadedState: {
-                    session: sessionState
+                    session: getTesterWithoutPassword(tester1)
                 }});
                 const header = screen.getByRole('banner');
 
                 await user.click(within(header).getByRole('button', {
-                    name: sessionState.username
+                    name: tester1.username
                 }));
                 const editModal = await screen.findByRole('dialog', {name: /edit account/i});
                 const editButton = within(editModal).getByRole('button', {
@@ -648,20 +613,14 @@ describe('Header component', () => {
             });
 
             test('Edit account submission failed: password too short', async () => {
-                const sessionState = {
-                    ID: 'abcd1234',
-                    username: 'Tester1',
-                    JWT: 'qwertyuiop[]'
-                };
-                
                 const user = userEvent.setup();
                 renderWithProviders(<Header/>, {preloadedState: {
-                    session: sessionState
+                    session: getTesterWithoutPassword(tester1)
                 }});
                 const header = screen.getByRole('banner');
 
                 await user.click(within(header).getByRole('button', {
-                    name: sessionState.username
+                    name: tester1.username
                 }));
                 const editModal = await screen.findByRole('dialog', {name: /edit account/i});
                 const editButton = within(editModal).getByRole('button', {
@@ -677,20 +636,14 @@ describe('Header component', () => {
             });
 
             test('Edit account submission failed: password too long', async () => {
-                const sessionState = {
-                    ID: 'abcd1234',
-                    username: 'Tester1',
-                    JWT: 'qwertyuiop[]'
-                };
-                
                 const user = userEvent.setup();
                 renderWithProviders(<Header/>, {preloadedState: {
-                    session: sessionState
+                    session: getTesterWithoutPassword(tester1)
                 }});
                 const header = screen.getByRole('banner');
 
                 await user.click(within(header).getByRole('button', {
-                    name: sessionState.username
+                    name: tester1.username
                 }));
                 const editModal = await screen.findByRole('dialog', {name: /edit account/i});
                 const editButton = within(editModal).getByRole('button', {
@@ -707,20 +660,14 @@ describe('Header component', () => {
             });
             
             test('Edit account submission failed: password is old password', async () => {
-                const sessionState = {
-                    ID: 'abcd1234',
-                    username: 'Tester1',
-                    JWT: 'qwertyuiop[]'
-                };
-                
                 const user = userEvent.setup();
                 renderWithProviders(<Header/>, {preloadedState: {
-                    session: sessionState
+                    session: getTesterWithoutPassword(tester1)
                 }});
                 const header = screen.getByRole('banner');
 
                 await user.click(within(header).getByRole('button', {
-                    name: sessionState.username
+                    name: tester1.username
                 }));
                 const editModal = await screen.findByRole('dialog', {name: /edit account/i});
                 const editButton = within(editModal).getByRole('button', {
@@ -737,20 +684,14 @@ describe('Header component', () => {
             });
 
             test('Edit account submission failed: confirm password empty', async () => {
-                const sessionState = {
-                    ID: 'abcd1234',
-                    username: 'Tester1',
-                    JWT: 'qwertyuiop[]'
-                };
-                
                 const user = userEvent.setup();
                 renderWithProviders(<Header/>, {preloadedState: {
-                    session: sessionState
+                    session: getTesterWithoutPassword(tester1)
                 }});
                 const header = screen.getByRole('banner');
 
                 await user.click(within(header).getByRole('button', {
-                    name: sessionState.username
+                    name: tester1.username
                 }));
                 const editModal = await screen.findByRole('dialog', {name: /edit account/i});
                 const editButton = within(editModal).getByRole('button', {
@@ -763,20 +704,14 @@ describe('Header component', () => {
             });
 
             test('Edit account submission failed: password and confirm password do not match', async () => {
-                const sessionState = {
-                    ID: 'abcd1234',
-                    username: 'Tester1',
-                    JWT: 'qwertyuiop[]'
-                };
-                
                 const user = userEvent.setup();
                 renderWithProviders(<Header/>, {preloadedState: {
-                    session: sessionState
+                    session: getTesterWithoutPassword(tester1)
                 }});
                 const header = screen.getByRole('banner');
 
                 await user.click(within(header).getByRole('button', {
-                    name: sessionState.username
+                    name: tester1.username
                 }));
                 const editModal = await screen.findByRole('dialog', {name: /edit account/i});
                 const editButton = within(editModal).getByRole('button', {
@@ -792,20 +727,14 @@ describe('Header component', () => {
             });
 
             test('Edit account submission failed: password too short and confirm password do not match all at once', async () => {
-                const sessionState = {
-                    ID: 'abcd1234',
-                    username: 'Tester1',
-                    JWT: 'qwertyuiop[]'
-                };
-                
                 const user = userEvent.setup();
                 renderWithProviders(<Header/>, {preloadedState: {
-                    session: sessionState
+                    session: getTesterWithoutPassword(tester1)
                 }});
                 const header = screen.getByRole('banner');
 
                 await user.click(within(header).getByRole('button', {
-                    name: sessionState.username
+                    name: tester1.username
                 }));
                 const editModal = await screen.findByRole('dialog', {name: /edit account/i});
                 const editButton = within(editModal).getByRole('button', {
@@ -825,20 +754,14 @@ describe('Header component', () => {
 
         describe('Testing the Delete Account modal', () => {
             test('Clicking the \'delete\' button on the edit modal switches to the delete page', async () => {
-                const sessionState = {
-                    ID: 'abcd1234',
-                    username: 'Tester1',
-                    JWT: 'qwertyuiop[]'
-                };
-                
                 const user = userEvent.setup();
                 renderWithProviders(<Header/>, {preloadedState: {
-                    session: sessionState
+                    session: getTesterWithoutPassword(tester1)
                 }});
                 const header = screen.getByRole('banner');
 
                 await user.click(within(header).getByRole('button', {
-                    name: sessionState.username
+                    name: tester1.username
                 }));
                 const editModal = await screen.findByRole('dialog', {name: /edit account/i});
                 const deleteButton = within(editModal).getByRole('button', {
@@ -860,20 +783,14 @@ describe('Header component', () => {
             });
 
             test('Choosing to keep user account keeps user logged in and returns to edit modal', async () => {
-                const sessionState = {
-                    ID: 'abcd1234',
-                    username: 'Tester1',
-                    JWT: 'qwertyuiop[]'
-                };
-                
                 const user = userEvent.setup();
                 const { store } = renderWithProviders(<Header/>, {preloadedState: {
-                    session: sessionState
+                    session: getTesterWithoutPassword(tester1)
                 }});
                 const header = screen.getByRole('banner');
 
                 await user.click(within(header).getByRole('button', {
-                    name: sessionState.username
+                    name: tester1.username
                 }));
                 const editModal = await screen.findByRole('dialog', {name: /edit account/i});
                 const deleteButton = within(editModal).getByRole('button', {
@@ -890,24 +807,18 @@ describe('Header component', () => {
 
                 expect(editModal).toHaveAccessibleName('Edit Account');
                 expect(saveButton).not.toBeVisible();
-                expect(store.getState().session).toEqual(sessionState);
+                expect(store.getState().session).toEqual(getTesterWithoutPassword(tester1));
             });
 
             test('Choosing to delete user account logs user out and closes modal', async () => {
-                const sessionState = {
-                    ID: 'abcd1234',
-                    username: 'Tester1',
-                    JWT: 'DELETEME'
-                };
-                
                 const user = userEvent.setup();
                 const { store } = renderWithProviders(<Header/>, {preloadedState: {
-                    session: sessionState
+                    session: getTesterWithoutPassword(deleteTester)
                 }});
                 const header = screen.getByRole('banner');
 
                 await user.click(within(header).getByRole('button', {
-                    name: sessionState.username
+                    name: deleteTester.username
                 }));
                 const editModal = await screen.findByRole('dialog', {name: /edit account/i});
                 const deleteButton = within(editModal).getByRole('button', {
@@ -936,20 +847,14 @@ describe('Header component', () => {
             });
 
             test('Deleting the account with an invalid JWT displays an error message', async () => {
-                const sessionState = {
-                    ID: 'abcd1234',
-                    username: 'Tester1',
-                    JWT: 'WRONGTOKEN'
-                };
-                
                 const user = userEvent.setup();
                 const { store } = renderWithProviders(<Header/>, {preloadedState: {
-                    session: sessionState
+                    session: getTesterWithoutPassword(invalidTester)
                 }});
                 const header = screen.getByRole('banner');
 
                 await user.click(within(header).getByRole('button', {
-                    name: sessionState.username
+                    name: invalidTester.username
                 }));
                 const editModal = await screen.findByRole('dialog', {name: /edit account/i});
                 const deleteButton = within(editModal).getByRole('button', {
@@ -966,7 +871,7 @@ describe('Header component', () => {
 
                 const deleteAcctErrorMsg = within(editModal).getByText(AccountMessages.SERVERERROR);
                 expect(deleteAcctErrorMsg).toBeVisible();
-                expect(store.getState().session).toEqual(sessionState);
+                expect(store.getState().session).toEqual(getTesterWithoutPassword(invalidTester));
             });
         });
     });

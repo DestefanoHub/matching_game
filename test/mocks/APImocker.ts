@@ -1,5 +1,7 @@
 import { http, HttpResponse } from 'msw';
 
+import { tester1, newTester, getTesterWithoutPassword, deleteTester, invalidTester } from '../data';
+
 const baseURL = 'http://localhost:3100/';
 
 type LoginRequestBody = {
@@ -39,13 +41,7 @@ export const handlers = [
         
         if(typeof body === 'object' && body !== null){
             if(body.username === 'tester1' && body.password === 'Password1234!'){
-                return HttpResponse.json({
-                    ID: '1234abcd',
-                    username: 'tester1',
-                    JWT: 'avalidjwt'
-                }, {
-                    status: 201
-                });
+                return HttpResponse.json(getTesterWithoutPassword(tester1), { status: 201 });
             }
 
             return new HttpResponse(null, {status: 401});
@@ -63,11 +59,7 @@ export const handlers = [
 
             //Success
             if(body.username === 'tester0' && body.password === 'Password1234!' && body.confirmPassword === 'Password1234!'){
-                playerCreds = {
-                    ID: '1234abcd',
-                    username: 'tester0',
-                    JWT: 'avalidjwt'
-                };
+                playerCreds = getTesterWithoutPassword(newTester);
             }
 
             //Duplicate
@@ -134,11 +126,11 @@ export const handlers = [
     http.delete<never, never, DeleteUserResponseBody>(`${baseURL}player/deleteAccount`, async ({request}) => {
         const authToken = request.headers.get('authorization')?.split(' ',)[1];
 
-        if(authToken === 'DELETEME'){
+        if(authToken === deleteTester.JWT){
             return new HttpResponse(null, {status: 204});
         }
 
-        if(authToken === 'WRONGTOKEN'){
+        if(authToken === invalidTester.JWT){
             return new HttpResponse(null, {status: 404});
         }
 

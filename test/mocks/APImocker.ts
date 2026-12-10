@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 
-import { tester1, newTester, getTesterWithoutPassword, deleteTester, invalidTester } from '../data';
+import { tester1, newTester, getTesterWithoutPassword, deleteTester, invalidTester, getRecentTestGames, games } from '../data';
+import type { Game } from '../../src/utils/types';
 
 const baseURL = 'http://localhost:3100/';
 
@@ -34,6 +35,8 @@ type EditUserRequestBody = {
 type EditUserResponseBody = null | number[];
 
 type DeleteUserResponseBody = null | number[];
+
+type RecentGamesResponseBody = Game[][];
 
 export const handlers = [
     http.post<never, LoginRequestBody, LoginResponseBody>(`${baseURL}player/login`, async ({request}) => {
@@ -135,5 +138,16 @@ export const handlers = [
         }
 
         return new HttpResponse(null, {status: 500});
+    }),
+    http.get<{playerID?: string}, never, RecentGamesResponseBody>(`${baseURL}game/getRecentGames/:playerID?`, async ({params}) => {
+        let recentGames: Game[][] = [[]];
+
+        recentGames.push(getRecentTestGames(games));
+
+        if(params.playerID) {
+            recentGames.push(getRecentTestGames(games, params.playerID));
+        }
+        
+        return HttpResponse.json(recentGames, {status: 200});
     })
 ];

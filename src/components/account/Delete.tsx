@@ -1,7 +1,7 @@
 import { useState, type RefObject} from 'react';
 
 import Banner from '../generic/Banner';
-import { selectAuthToken, logout } from '../../store/sessionSlice';
+import { selectAuthToken, selectLoginState, logout } from '../../store/sessionSlice';
 import { deleteAccount } from '../../utils/gateway';
 import { useAppSelector, useAppDispatch } from '../../utils/hooks';
 import { AccountMessages } from '../../utils/types';
@@ -17,6 +17,7 @@ type Props = {
 export default function Delete({changeEditMode, modalRef}: Props) {
     const [state, setState] = useState(false);
     const authToken = useAppSelector(selectAuthToken);
+    const isLoggedIn = useAppSelector(selectLoginState);
     
     const dispatch = useAppDispatch();
     
@@ -25,8 +26,9 @@ export default function Delete({changeEditMode, modalRef}: Props) {
     };
 
     const handleDelete = async () => {
-        if(authToken){
-            const deleteResponse = await deleteAccount(authToken);
+        if(isLoggedIn){
+            //We know here that the authToken must be defined since the isLoggedIn check passed.
+            const deleteResponse = await deleteAccount(authToken!);
 
             switch(deleteResponse.status){
                 case 204:

@@ -5,7 +5,7 @@ import Banner from '../generic/Banner';
 import Delete from './Delete';
 import { editAccount } from '../../utils/gateway';
 import { type AccountResponse, type AccountMessageTypes, type AccountField, AccountMessages } from '../../utils/types';
-import { selectAuthToken } from '../../store/sessionSlice';
+import { selectAuthToken, selectLoginState } from '../../store/sessionSlice';
 import { useAppSelector } from '../../utils/hooks';
 
 import styles from './AccountStyles.module.scss';
@@ -175,6 +175,7 @@ export default function Edit({modalRef}: Props) {
     const [formState, localDispatch] = useReducer(reducer, initState);
 
     const authToken = useAppSelector(selectAuthToken);
+    const isLoggedIn = useAppSelector(selectLoginState);
 
     const handlePassword = (event: React.ChangeEvent<HTMLInputElement>) => {
         localDispatch({type: 'password', payload: {value: event.target.value, error: false}});
@@ -187,8 +188,9 @@ export default function Edit({modalRef}: Props) {
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
-        if(authToken){
-            const accountResponse = await editAccount(authToken, formState.passwordObj.value, formState.confirmObj.value);
+        if(isLoggedIn){
+            //We know here that the authToken must be defined since the isLoggedIn check passed.
+            const accountResponse = await editAccount(authToken!, formState.passwordObj.value, formState.confirmObj.value);
             const errors: number[] = await accountResponse.json();
 
             switch(accountResponse.status){

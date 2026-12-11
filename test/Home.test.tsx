@@ -1,4 +1,4 @@
-import { renderWithProviders, screen, waitFor, within } from './utils';
+import { renderWithProviders, screen, within } from './utils';
 import { server } from './mocks/node';
 import { http, HttpResponse } from 'msw';
 
@@ -11,9 +11,7 @@ describe('Home Page', () => {
     describe('Tests when the user is logged out', () => {
         test('Game history: no general games', async () => {
             server.use(
-                http.get<{playerID?: string}, never, Game[][]>('http://localhost:3100/game/getRecentGames/:playerID?', async () => {
-                    return HttpResponse.json([[]], {status: 200});
-                })
+                http.get<{playerID?: string}, never, Game[][]>('http://localhost:3100/game/getRecentGames/:playerID?', () => HttpResponse.json([[]], {status: 200}))
             );
             
             renderWithProviders(<Home />);
@@ -42,9 +40,7 @@ describe('Home Page', () => {
     describe('Tests when the user is logged in', () => {
         test('Games history: no general games, no player games', async () => {
              server.use(
-                http.get<{playerID?: string}, never, Game[][]>('http://localhost:3100/game/getRecentGames/:playerID?', async () => {
-                    return HttpResponse.json([[], []], {status: 200});
-                })
+                http.get<{playerID?: string}, never, Game[][]>('http://localhost:3100/game/getRecentGames/:playerID?', () => HttpResponse.json([[], []], {status: 200}))
             );
             
             renderWithProviders(<Home />, {preloadedState: {

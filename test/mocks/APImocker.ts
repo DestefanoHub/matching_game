@@ -84,8 +84,6 @@ export const handlers = [
 
             if(errorCodes.length){
                 status = 400;
-            }else{
-
             }
 
             return HttpResponse.json([
@@ -126,7 +124,7 @@ export const handlers = [
 
         return new HttpResponse(null, {status: 500});
     }),
-    http.delete<never, never, DeleteUserResponseBody>(`${baseURL}player/deleteAccount`, async ({request}) => {
+    http.delete<never, never, DeleteUserResponseBody>(`${baseURL}player/deleteAccount`, ({request}) => {
         const authToken = request.headers.get('authorization')?.split(' ',)[1];
 
         if(authToken === deleteTester.JWT){
@@ -139,7 +137,7 @@ export const handlers = [
 
         return new HttpResponse(null, {status: 500});
     }),
-    http.get<{playerID?: string}, never, RecentGamesResponseBody>(`${baseURL}game/getRecentGames/:playerID?`, async ({params}) => {
+    http.get<{playerID?: string}, never, RecentGamesResponseBody>(`${baseURL}game/getRecentGames/:playerID?`, ({params}) => {
         const recentGames: Game[][] = [];
 
         recentGames.push(getRecentTestGames(games));

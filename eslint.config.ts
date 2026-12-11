@@ -42,7 +42,8 @@ export default defineConfig([
       'no-param-reassign': 'error',
       'no-var': 'error',
       'prefer-const': 'error',
-      'require-await': 'error'
+      'require-await': 'error',
+      '@typescript-eslint/no-unused-vars': ['error', {'ignoreRestSiblings': true}]
     }
   }
 ]);

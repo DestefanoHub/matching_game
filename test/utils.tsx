@@ -4,8 +4,7 @@ import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { MemoryRouter } from 'react-router';
 
-import { rootReducer } from '../src/store/store';
-import type { RootState, AppStore } from '../src/store/store';
+import { rootReducer, type RootState, type AppStore } from '../src/store/store';
 
 interface ExtendedRenderOptions extends Omit<RenderOptions, 'queries'> {
     preloadedState?: Partial<RootState>;
@@ -41,5 +40,6 @@ export function renderWithProviders(
     };
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export * from '@testing-library/react';
 export { default as userEvent } from '@testing-library/user-event';

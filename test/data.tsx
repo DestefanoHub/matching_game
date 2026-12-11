@@ -90,7 +90,7 @@ export const games: Game[] = [
         time: 22
     },
     {
-        _id: 'game1ID',
+        _id: 'game5ID',
         date: new Date(2026, 0, 10, 20, 10, 25),
         player: getTesterWithoutPassword(tester1),
         difficulty: 1,
@@ -111,8 +111,8 @@ export const games: Game[] = [
     }
 ];
 
-export function getRecentTestGames(gameArray: Game[], playerID?: string): Game[] {
-    const newestGames = gameArray.toSorted((a: Game, b: Game) => {
+export function getRecentTestGames(gameArray: Game[], playerID?: string): Game[] {    
+    let newestGames = gameArray.toSorted((a: Game, b: Game) => {
         if(a.date < b.date){
             return 1;
         }else if(a.date > b.date){
@@ -123,7 +123,7 @@ export function getRecentTestGames(gameArray: Game[], playerID?: string): Game[]
     });
 
     if(playerID){
-        newestGames.filter((game: Game) => game.player.ID === playerID);
+        newestGames = newestGames.filter((game: Game) => game.player.ID === playerID);
     }
 
     return newestGames.slice(0, 5);

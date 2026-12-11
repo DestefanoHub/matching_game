@@ -52,8 +52,8 @@ export default function RecentGames() {
         <GameHistoryFull modalRef={gameDetailsModal} details={gameDetails}/>
         <div className={styles.container}>
             {!recentGamesData.isLoaded && <Banner text='Loading...'/>}
-            {recentGamesData.isLoaded && <div className={styles.list}><h1>Top 5 Recent Games:</h1>{recentGamesData.allGames.length ? <div>{showRecentGames(recentGamesData.allGames)}</div> : <Banner text='No games...yet!'/>}</div>}
-            {(recentGamesData.isLoaded && isLoggedIn) && <div className={styles.list}><h1>Your Top 5 Recent Games:</h1>{recentGamesData.playerGames.length ? <div>{showRecentGames(recentGamesData.playerGames)}</div> : <Banner text='No games...yet!'/>}</div>}
+            {recentGamesData.isLoaded && <div className={styles.list} data-testid='recentGames'><h1>Top 5 Recent Games:</h1>{recentGamesData.allGames.length ? <div>{showRecentGames(recentGamesData.allGames)}</div> : <Banner text='No games...yet!'/>}</div>}
+            {(recentGamesData.isLoaded && isLoggedIn) && <div className={styles.list} data-testid='playerRecentGames'><h1>Your Top 5 Recent Games:</h1>{recentGamesData.playerGames.length ? <div>{showRecentGames(recentGamesData.playerGames)}</div> : <Banner text='No games...yet!'/>}</div>}
         </div>
     </Fragment>;
 }

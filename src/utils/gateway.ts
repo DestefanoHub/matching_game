@@ -21,11 +21,11 @@ export async function getGameInfo(gameId: string): Promise<GameData | symbol> {
     return gameData;
 }
 
-export async function getRecentGames(playerID: string | undefined): Promise<Game[][]> {
+export async function getRecentGames(playerID: string): Promise<Game[][]> {
     let recentGames: Game[][] = [[]];
 
     try{
-        const response = await fetch(`${baseURL}game/getRecentGames/${(typeof playerID === 'undefined') ? '' : playerID}`, {
+        const response = await fetch(`${baseURL}game/getRecentGames/${playerID}`, {
             method: 'GET',
             headers: {
                 'Accept': 'application/json'

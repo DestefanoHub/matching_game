@@ -140,7 +140,7 @@ export const handlers = [
         return new HttpResponse(null, {status: 500});
     }),
     http.get<{playerID?: string}, never, RecentGamesResponseBody>(`${baseURL}game/getRecentGames/:playerID?`, async ({params}) => {
-        let recentGames: Game[][] = [[]];
+        const recentGames: Game[][] = [];
 
         recentGames.push(getRecentTestGames(games));
 
